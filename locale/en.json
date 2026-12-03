@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace token atlas",
+    "description": "Right-click a sidebar workspace to open a Properties dialog with whole-workspace token usage, steps, tool calls, averages, cache hit rate, wall times and a per-conversation token ranking limited to that workspace. Subagent sessions are reported as a separate category, and every conversation row carries a cumulative token badge.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -4,6 +4,8 @@ DeepSeek Harness (DSH) 插件：给侧边栏里的**工作区（项目）**做�
 在工作区行上右键 →「Token 统计…」，像 Windows 右键文件夹 →「属性」一样看整个项目，
 而且只统计这个工作区，不混入其它项目的对话。
 
+> **完整中文文档：[docs/GUIDE.zh.md](docs/GUIDE.zh.md)** — 安装、每个数字的口径、配置、常见问题、限制。
+
 ## 你会看到
 
 - 会话数、轮次、步数、工具调用次数
@@ -33,7 +35,8 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 
 ## 文档
 
-- [插件详情](docs/DETAIL.md)：指标口径、限制、配置项
+- [中文完整文档](docs/GUIDE.zh.md)：安装、口径、配置、FAQ、限制
+- [插件详情](docs/DETAIL.md)：指标口径、限制、配置项（英文）
 - [方案](docs/PLAN.md)：架构、数据契约、实现步骤
 - [调研](docs/RESEARCH.md)：现有 DSH Token 插件对比与本插件定位
 - [English README](README.md)

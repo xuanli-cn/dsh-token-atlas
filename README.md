@@ -4,6 +4,9 @@ A DeepSeek Harness (DSH) plugin that reports a whole workspace's token usage
 as a right-click **Properties** dialog in the left sidebar — the project-level
 ledger DSH does not ship.
 
+> **[完整中文使用说明 →](docs/GUIDE.zh.md)** — 安装、每个数字的口径、配置、常见问题。
+> English detail: [docs/DETAIL.md](docs/DETAIL.md).
+
 ## What you get
 
 Right-click a workspace row in the sidebar and choose **Token stats…**:
@@ -36,10 +39,11 @@ writes session data, never reads message content and makes no network requests.
 
 ## Documentation
 
+- [中文完整文档](docs/GUIDE.zh.md) — installation, metric definitions, configuration, FAQ
 - [Plugin detail](docs/DETAIL.md) — metrics, definitions, limits, configuration
 - [Design notes](docs/PLAN.md) — architecture, data contract, implementation plan
 - [Research](docs/RESEARCH.md) — existing DSH token plugins and the gap this fills
-- [中文说明](README.zh.md)
+- [中文简介](README.zh.md)
 
 ## Development
 

@@ -44,9 +44,11 @@ writes session data, never reads message content and makes no network requests.
 ## Development
 
 ```sh
-npm test        # node:test — aggregation, log counting, report route, client wiring
+npm test        # builds the client bundle, then runs node:test
 npm run check   # syntax check of both halves
+npm run build   # regenerate dist/client.js after changing src/client/
 ```
 
-The browser half is `client.js`, loaded directly by the Client module loader;
-there is no build step.
+The browser half is split by responsibility under `src/client/` and ships as
+the single `dist/client.js` bundle; the built artifact is committed, so
+installing the package needs no build step.

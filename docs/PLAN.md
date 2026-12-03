@@ -7,8 +7,9 @@
 
 本方案已按第 9 节落地，实际实现与设计的两处偏差：
 
-1. **客户端不做构建**：`client.js` 手写并直接由 Client module loader 加载，
-   没有 `src/client/` + esbuild 产物（少一个工具链依赖，安装即用）。
+1. **客户端按职责拆分、单产物打包**：`src/client/` 按
+   entry/plugin/dialog/badge/icons/format/locale/store/styles 拆分，
+   esbuild 打包成唯一的 `dist/client.js`；产物入库，安装无需构建。
 2. **`tokenUsage` 的 wire 值是扁平四桶**：投影存的是 `{ totals, last }`，
    但下发给客户端的是 `state.totals`。聚合层两种形状都接受，客户端读扁平值。
 3. 工具调用计数改为经 `sessionPersistence` 读事件（不自己解 zstd），
@@ -88,13 +89,25 @@ dsh-token-atlas/
 ├── package.json              # dsh.bundle.patch + dsh.client(platform: web) + exports
 ├── cordis.patch.yml          # 插入 host 插件行
 ├── index.js                  # Host：路由 + 聚合（薄入口，逻辑在 src/host/）
-├── client.js                 # 浏览器半边（无构建：loader 直接加载）
-├── src/host/
-│   ├── aggregate.js          # 纯函数：快照 + 计数 → 工作区账本
-│   ├── report.js             # 读工作区/会话/投影，组装报告
-│   ├── route.js              # 同源 JSON 路由 + 资源处理器
-│   └── toolcalls.js          # 重放事件数 'tool/call'，按 revision 增量
-├── test/                     # node:test：聚合/计数/路由/客户端注册
+├── dist/client.js            # 唯一的浏览器产物（esbuild 生成，入库）
+├── src/
+│   ├── client/               # 浏览器半边，按职责拆分
+│   │   ├── entry.js          # loader 注册；唯一碰 window 的文件
+│   │   ├── plugin.js         # inject/apply：三个槽位 + locale + 样式
+│   │   ├── dialog.js         # 属性弹窗与报表主体
+│   │   ├── badge.js          # 会话行尾角标
+│   │   ├── icons.js          # 内联图标
+│   │   ├── format.js         # 数字/时长/百分比格式化
+│   │   ├── locale.js         # en/zh 字典
+│   │   ├── store.js          # 弹窗开关状态
+│   │   └── styles.js         # 整份样式表
+│   └── host/
+│       ├── aggregate.js      # 纯函数：快照 + 计数 → 工作区账本
+│       ├── report.js         # 读工作区/会话/投影，组装报告
+│       ├── route.js          # 同源 JSON 路由 + 资源处理器
+│       └── toolcalls.js      # 重放事件数 'tool/call'，按 revision 增量
+├── scripts/build.mjs         # esbuild → dist/client.js
+├── test/                     # node:test：聚合/计数/路由/客户端/产物
 ├── locale/{en,zh}.json       # meta.title / meta.description / meta.detail
 ├── docs/{DETAIL.md,RESEARCH.md,PLAN.md,preview.svg}
 └── icon.svg

@@ -41,8 +41,10 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 ## 开发
 
 ```sh
-npm test        # node:test：聚合、日志计数、路由、客户端注册
+npm test        # 先打包客户端，再跑 node:test
 npm run check   # 两半的语法检查
+npm run build   # 改完 src/client/ 后重新生成 dist/client.js
 ```
 
-浏览器半边就是 `client.js`，由 Client module loader 直接加载，没有构建步骤。
+浏览器半边按职责拆在 `src/client/` 下，打包成唯一的 `dist/client.js`；
+产物入库，所以安装这个包不需要构建。

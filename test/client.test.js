@@ -18,7 +18,7 @@ const React = {
 }
 
 /** Load the browser artifact in a sandbox and return the captured factory. */
-function loadClient() {
+function loadClient({ expose = false } = {}) {
   let captured = null
   const styles = []
   const sandbox = {
@@ -38,9 +38,12 @@ function loadClient() {
     navigator: {},
   }
   sandbox.globalThis = sandbox
-  vm.runInNewContext(source, sandbox, { filename: 'client.js' })
+  const code = expose
+    ? source.replace('return { inject:', 'globalThis.__tkaTest = { ReportBody, ConversationRow }; return { inject:')
+    : source
+  vm.runInNewContext(code, sandbox, { filename: 'client.js' })
   assert.ok(captured !== null, 'client registers its factory with the module loader')
-  return { definition: captured, styles }
+  return { definition: captured, styles, sandbox }
 }
 
 /** A client context double recording every registration. */
@@ -176,4 +179,73 @@ test('the style sheet is injected and removed by its effect', () => {
   assert.equal(styles[0].attributes['data-token-atlas'], '')
   assert.ok(styles[0].textContent.includes('.tka-panel'))
   assert.equal(typeof dispose, 'function')
+})
+
+
+test('the dialog body renders a workspace report without crashing', () => {
+  const { definition, sandbox } = loadClient({ expose: true })
+  const plugin = definition.factory(() => React)
+  const { ctx } = makeContext()
+  plugin.apply(ctx)
+  assert.ok(sandbox.__tkaTest !== undefined, 'test hook exposed the body component')
+
+  const usage = (input, output, read) => ({
+    totals: {
+      uncachedInputTokens: input, outputTokens: output, cacheReadTokens: read, cacheWriteTokens: 0,
+    },
+  })
+  const report = {
+    workspace: { id: 'w', title: 'ws', path: '/tmp/ws' },
+    generatedAt: 1,
+    includeArchived: false,
+    pending: false,
+    main: {
+      sessions: 2, turns: 3, steps: 5, toolCalls: 9, pendingToolCalls: 0,
+      tokens: { uncachedInputTokens: 30, outputTokens: 10, cacheReadTokens: 960, cacheWriteTokens: 0, totalTokens: 1000 },
+      llmMs: 1000, toolMs: 500, cacheHitRate: 0.96,
+      avgTokensPerSession: 500, avgTokensPerTurn: 333.3, avgTokensPerStep: 200,
+    },
+    subagents: {
+      sessions: 1, turns: 1, steps: 1, toolCalls: 2, pendingToolCalls: 0,
+      tokens: { uncachedInputTokens: 5, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0, totalTokens: 10 },
+      llmMs: 10, toolMs: 5, cacheHitRate: 0.5,
+      avgTokensPerSession: 10, avgTokensPerTurn: 10, avgTokensPerStep: 10,
+    },
+    total: {
+      sessions: 3, turns: 4, steps: 6, toolCalls: 11, pendingToolCalls: 0,
+      tokens: { uncachedInputTokens: 35, outputTokens: 15, cacheReadTokens: 960, cacheWriteTokens: 0, totalTokens: 1010 },
+      llmMs: 1010, toolMs: 505, cacheHitRate: 0.96,
+      avgTokensPerSession: 336.7, avgTokensPerTurn: 252.5, avgTokensPerStep: 168.3,
+    },
+    conversations: [
+      { sessionId: 'a', title: 'Big chat', active: true, tokens: { totalTokens: 900 }, turns: 2, steps: 4, toolCalls: 6, share: 0.9, updatedAt: 10 },
+      { sessionId: 'b', title: 'Small chat', active: true, tokens: { totalTokens: 100 }, turns: 1, steps: 1, toolCalls: 3, share: 0.1, updatedAt: 20 },
+      { sessionId: 'c', title: null, active: false, tokens: { totalTokens: 0 }, turns: 0, steps: 0, toolCalls: null, share: 0, updatedAt: null },
+    ],
+    subagentConversations: [
+      { sessionId: 's', title: 'explorer', active: true, isSubagent: true, parentSessionId: 'a', tokens: { totalTokens: 10 }, turns: 1, steps: 1, toolCalls: 2, share: 1, updatedAt: 30 },
+    ],
+    warnings: ['projection missing for session x'],
+  }
+
+  const tree = sandbox.__tkaTest.ReportBody({ report, sort: 'tokens', setSort() {}, t: key => key })
+  const walk = (node, found = []) => {
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child, found)
+    } else if (node !== null && typeof node === 'object') {
+      if (node.type !== undefined) found.push(node)
+      walk(node.props?.children, found)
+    }
+    return found
+  }
+  const elements = walk(tree)
+  const rows = elements.filter(element => typeof element.type === 'function' && element.type.name === 'ConversationRow')
+  assert.equal(rows.length, 2, 'inactive conversations stay out of the ranking')
+  assert.equal(rows[0].props.row.sessionId, 'a', 'default sort is by tokens')
+  assert.ok(elements.some(element => element.props?.className === 'tka-warnings'))
+  assert.ok(elements.some(element => element.props?.className === 'tka-subagent'))
+
+  const bySteps = sandbox.__tkaTest.ReportBody({ report, sort: 'steps', setSort() {}, t: key => key })
+  const stepRows = walk(bySteps).filter(element => element.type?.name === 'ConversationRow')
+  assert.equal(stepRows[0].props.row.sessionId, 'a')
 })

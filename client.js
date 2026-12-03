@@ -74,6 +74,7 @@ window.__ModuleLoader__.load({
       'ranking.untitled': 'Untitled session',
       'ranking.from': 'from {name}',
       'total.label': 'Total',
+      'total.conversations': 'Conversations',
       'warnings.title': 'Notes',
       'badge.title': '{total} tokens in this conversation',
       'error.workspace-missing': 'This workspace no longer exists.',
@@ -124,6 +125,7 @@ window.__ModuleLoader__.load({
       'ranking.untitled': '无标题会话',
       'ranking.from': '来自「{name}」',
       'total.label': '合计',
+      'total.conversations': '主对话',
       'warnings.title': '说明',
       'badge.title': '本对话累计 {total} Token',
       'error.workspace-missing': '这个工作区已经不存在了。',
@@ -679,9 +681,9 @@ window.__ModuleLoader__.load({
             h('span', null, fill(t('average.perTurn'), { value: compact(total.avgTokensPerTurn ?? 0) })),
             h('span', null, fill(t('average.perStep'), { value: compact(total.avgTokensPerStep ?? 0) }))),
           h('div', { className: 'tka-averages', style: { marginTop: '4px' } },
-            h('span', null, `${t('subagent.label')}:`),
+            h('span', null, `${t('total.conversations')} ${compact(report.main.tokens.totalTokens)}`),
             h('span', null, report.subagents.sessions === 0
-              ? t('subagent.empty')
+              ? `${t('subagent.label')} —`
               : fill(t('subagent.share'), {
                 sessions: exact(report.subagents.sessions),
                 tokens: compact(report.subagents.tokens.totalTokens),

@@ -30,6 +30,7 @@ two lists.
 | Averages | Total tokens per conversation, per turn, and per step. |
 | Model time / Tool time | `sessionStats.llmMs` and `sessionStats.toolMs` summed. |
 | Conversation ranking | Each conversation's tokens, share of the workspace total, turns, steps, tool calls and last activity. Sort by tokens, steps, or calls. |
+| Conversations subtotal | Tokens used by the workspace's own conversations, shown separately from the subagent subtotal. |
 | Subagents | Subagent sessions are listed as a separate category with the workspace conversation they were delegated from. The workspace total includes them. |
 
 ## How the numbers are produced

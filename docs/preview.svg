@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" role="img" aria-label="Workspace token atlas dialog preview">
+  <defs>
+    <linearGradient id="pv-bg" x1="0" y1="0" x2="760" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17171b"/>
+      <stop offset="1" stop-color="#101014"/>
+    </linearGradient>
+    <linearGradient id="pv-brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2536d8"/>
+      <stop offset="1" stop-color="#5b7cff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="760" height="500" fill="url(#pv-bg)"/>
+  <rect x="46" y="26" width="668" height="448" rx="16" fill="#232326" stroke="#3b3b42"/>
+  <rect x="46" y="26" width="668" height="64" rx="16" fill="#28282d"/>
+  <rect x="46" y="74" width="668" height="16" fill="#28282d"/>
+
+  <g transform="translate(66 44)">
+    <rect x="0" y="0" width="28" height="28" rx="7" fill="url(#pv-brand)"/>
+    <rect x="6" y="16" width="4" height="7" rx="1.2" fill="#ffffff" opacity="0.55"/>
+    <rect x="12" y="12" width="4" height="11" rx="1.2" fill="#ffffff" opacity="0.8"/>
+    <rect x="18" y="7" width="4" height="16" rx="1.2" fill="#ffffff"/>
+  </g>
+  <text x="108" y="55" fill="#f2f2f2" font-family="system-ui, sans-serif" font-size="15" font-weight="600">default-workspace</text>
+  <text x="108" y="72" fill="#9a9aa2" font-family="system-ui, sans-serif" font-size="10">Workspace token usage</text>
+  <text x="646" y="50" fill="#c4c4cb" font-family="system-ui, sans-serif" font-size="10">Refresh</text>
+  <text x="690" y="50" fill="#c4c4cb" font-family="system-ui, sans-serif" font-size="10">Close</text>
+  <text x="108" y="83" fill="#77777f" font-family="ui-monospace, monospace" font-size="9">/home/xuan/projects/default-workspace</text>
+
+  <g font-family="system-ui, sans-serif">
+    <g>
+      <rect x="66" y="110" width="98" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="78" y="132" fill="#f2f2f2" font-size="17" font-weight="600">3</text>
+      <text x="78" y="150" fill="#9a9aa2" font-size="10">Sessions</text>
+      <rect x="174" y="110" width="98" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="186" y="132" fill="#f2f2f2" font-size="17" font-weight="600">7</text>
+      <text x="186" y="150" fill="#9a9aa2" font-size="10">Turns</text>
+      <rect x="282" y="110" width="98" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="294" y="132" fill="#f2f2f2" font-size="17" font-weight="600">213</text>
+      <text x="294" y="150" fill="#9a9aa2" font-size="10">Steps</text>
+      <rect x="390" y="110" width="98" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="402" y="132" fill="#f2f2f2" font-size="17" font-weight="600">268</text>
+      <text x="402" y="150" fill="#9a9aa2" font-size="10">Tool calls</text>
+      <rect x="498" y="110" width="98" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="510" y="132" fill="#f2f2f2" font-size="17" font-weight="600">6h 31m</text>
+      <text x="510" y="150" fill="#9a9aa2" font-size="10">Model time</text>
+      <rect x="606" y="110" width="88" height="54" rx="9" fill="#26262a" stroke="#333338"/>
+      <text x="618" y="132" fill="#f2f2f2" font-size="17" font-weight="600">3h 45m</text>
+      <text x="618" y="150" fill="#9a9aa2" font-size="10">Tool time</text>
+    </g>
+
+    <rect x="66" y="178" width="628" height="120" rx="10" fill="#26262a" stroke="#333338"/>
+    <text x="82" y="200" fill="#c4c4cb" font-size="10" font-weight="600">Total tokens</text>
+    <text x="640" y="200" fill="#9a9aa2" font-size="10" text-anchor="end">Cache hit 99.3%</text>
+    <text x="82" y="234" fill="#f2f2f2" font-size="26" font-weight="600">20.6M</text>
+    <rect x="82" y="246" width="596" height="8" rx="4" fill="#303036"/>
+    <rect x="82" y="246" width="2" height="8" rx="4" fill="#5b7cff"/>
+    <rect x="84" y="246" width="8" height="8" fill="#4fbf8f"/>
+    <rect x="92" y="246" width="586" height="8" rx="4" fill="#3aa6b9"/>
+    <text x="82" y="274" fill="#c4c4cb" font-size="10">■ Uncached input 152,535</text>
+    <text x="252" y="274" fill="#c4c4cb" font-size="10">■ Output 161,381</text>
+    <text x="382" y="274" fill="#c4c4cb" font-size="10">■ Cache read 20,271,616</text>
+    <text x="566" y="274" fill="#c4c4cb" font-size="10">■ Cache write 0</text>
+    <text x="82" y="290" fill="#9a9aa2" font-size="10">Average  6.86M per conversation · 2.94M per turn · 96.6K per step</text>
+
+    <text x="66" y="326" fill="#c4c4cb" font-size="11" font-weight="600">Conversations</text>
+    <rect x="612" y="314" width="82" height="18" rx="6" fill="none" stroke="#3b3b42"/>
+    <text x="621" y="327" fill="#f2f2f2" font-size="9">Tokens</text>
+    <text x="655" y="327" fill="#9a9aa2" font-size="9">Steps</text>
+    <text x="683" y="327" fill="#9a9aa2" font-size="9">Calls</text>
+
+    <g>
+      <text x="66" y="354" fill="#9a9aa2" font-size="10">1</text>
+      <text x="86" y="354" fill="#f2f2f2" font-size="11">DSH workspace token statistics plugin</text>
+      <text x="674" y="354" fill="#f2f2f2" font-size="11" font-weight="600" text-anchor="end">17.0M</text>
+      <text x="674" y="366" fill="#9a9aa2" font-size="9" text-anchor="end">82%</text>
+      <rect x="86" y="372" width="588" height="2" rx="1" fill="#303036"/>
+      <rect x="86" y="372" width="482" height="2" rx="1" fill="#5b7cff"/>
+
+      <text x="66" y="402" fill="#9a9aa2" font-size="10">2</text>
+      <text x="86" y="402" fill="#f2f2f2" font-size="11">Install the ascii-ocean backdrop</text>
+      <text x="674" y="402" fill="#f2f2f2" font-size="11" font-weight="600" text-anchor="end">3.6M</text>
+      <text x="674" y="414" fill="#9a9aa2" font-size="9" text-anchor="end">17%</text>
+      <rect x="86" y="420" width="588" height="2" rx="1" fill="#303036"/>
+      <rect x="86" y="420" width="102" height="2" rx="1" fill="#5b7cff"/>
+
+      <text x="66" y="450" fill="#9a9aa2" font-size="10">3</text>
+      <text x="86" y="450" fill="#f2f2f2" font-size="11">Test the web search endpoint</text>
+      <text x="674" y="450" fill="#f2f2f2" font-size="11" font-weight="600" text-anchor="end">42K</text>
+      <text x="674" y="462" fill="#9a9aa2" font-size="9" text-anchor="end">0.2%</text>
+      <rect x="86" y="468" width="588" height="2" rx="1" fill="#303036"/>
+      <rect x="86" y="468" width="6" height="2" rx="1" fill="#5b7cff"/>
+    </g>
+  </g>
+</svg>

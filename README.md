@@ -1,28 +1,52 @@
 # dsh-token-atlas
 
-DeepSeek Harness (DSH) 插件：按**工作区（项目）**汇总整盘 Token 用量，像 Windows
-右键文件夹 →「属性」一样，在侧边栏工作区上右键打开一份「工作区 Token 属性」，
-包含累计/平均 Token、轮次、步数、工具调用次数，以及**仅限当前工作区**的对话 Token
-排行榜。
+A DeepSeek Harness (DSH) plugin that reports a whole workspace's token usage
+as a right-click **Properties** dialog in the left sidebar — the project-level
+ledger DSH does not ship.
 
-> 状态：**方案阶段**。本目录当前只有调研与设计文档，没有可安装的实现。
->
-> - [调研：现有项目与 DSH 内部能力](docs/RESEARCH.md)
-> - [方案：架构、数据契约、界面与实现步骤](docs/PLAN.md)
+## What you get
 
-## 一句话定位
+Right-click a workspace row in the sidebar and choose **Token stats…**:
 
-DSH 自带、以及社区现有的插件都在回答「**我这个账号/今天用了多少 Token**」；
-这个插件回答的是「**这个项目到底烧了多少、烧在哪个对话上、走完了多少步和多少次工具调用**」。
+- sessions, turns, steps and tool-call counts for that workspace only;
+- cumulative tokens with the four provider buckets and the cache hit rate;
+- average tokens per conversation, per turn and per step;
+- model wall time and tool wall time;
+- a per-conversation token ranking (sortable by tokens, steps or calls);
+- subagent sessions as a separate category, still included in the total.
 
-## 计划中的入口
+Every conversation row also carries a compact cumulative token badge.
 
-- 侧边栏工作区行 **右键 →「Token 统计…」** → 属性弹窗（主入口）
-- 侧边栏每个对话行尾的 **累计 Token 小角标**（常驻）
-- 弹窗内：四桶构成 + 缓存命中率 + 轮/步/工具调用 + 耗时 + 对话排行榜 + 子代理单独一类
+## Install
 
-## English
+```sh
+dsh plugin --profile web add link:/path/to/dsh-token-atlas
+```
 
-`dsh-token-atlas` — a DSH plugin that reports whole-workspace token usage as a
-right-click "Properties" dialog on a sidebar workspace, with per-conversation
-token rankings limited to that workspace.
+or **Plugins → Add plugin** with this directory. Restart DSH once so the Host
+module loads, then refresh the page.
+
+## How it reads data
+
+Workspace membership comes from the workspace registry, token and step figures
+from the `tokenUsage` and `sessionStats` session projections (live for attached
+sessions, persisted cache for cold ones), and tool-call counts from committed
+`tool/call` events read through the persistence service. The plugin never
+writes session data, never reads message content and makes no network requests.
+
+## Documentation
+
+- [Plugin detail](docs/DETAIL.md) — metrics, definitions, limits, configuration
+- [Design notes](docs/PLAN.md) — architecture, data contract, implementation plan
+- [Research](docs/RESEARCH.md) — existing DSH token plugins and the gap this fills
+- [中文说明](README.zh.md)
+
+## Development
+
+```sh
+npm test        # node:test — aggregation, log counting, report route, client wiring
+npm run check   # syntax check of both halves
+```
+
+The browser half is `client.js`, loaded directly by the Client module loader;
+there is no build step.

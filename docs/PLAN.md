@@ -3,6 +3,21 @@
 > 定位：DSH 侧边栏里「工作区级」的 Token 账本。右键工作区 →「Token 统计…」，
 > 像 Windows 右键文件夹 →「属性」一样看整个项目的账。
 
+## 实施状态（v0.1，2026-12）
+
+本方案已按第 9 节落地，实际实现与设计的两处偏差：
+
+1. **客户端不做构建**：`client.js` 手写并直接由 Client module loader 加载，
+   没有 `src/client/` + esbuild 产物（少一个工具链依赖，安装即用）。
+2. **`tokenUsage` 的 wire 值是扁平四桶**：投影存的是 `{ totals, last }`，
+   但下发给客户端的是 `state.totals`。聚合层两种形状都接受，客户端读扁平值。
+3. 工具调用计数改为经 `sessionPersistence` 读事件（不自己解 zstd），
+   对会话格式版本更稳；持久缓存落在 `$DSH_HOME/token-atlas/toolcalls.json`。
+
+已验证：31 个 `node:test` 用例通过；Host 路由在本机真实 profile 上返回
+200，并用真实投影缓存离线核对出 20.6M tokens / 213 步 / 268 次调用 / 99.3% 命中。
+未验证：浏览器内的最终视觉（需要刷新页面），以及重启后新模组的实际响应。
+
 ## 0. 命名
 
 - 包名 / 插件 id：`dsh-token-atlas`（npm 上未占用）
@@ -69,21 +84,14 @@ dsh-token-atlas/
 ├── package.json              # dsh.bundle.patch + dsh.client(platform: web) + exports
 ├── cordis.patch.yml          # 插入 host 插件行
 ├── index.js                  # Host：路由 + 聚合（薄入口，逻辑在 src/host/）
-├── src/
-│   ├── host/
-│   │   ├── aggregate.js      # 纯函数：快照 + 计数 → 工作区账本
-│   │   ├── toolcalls.js      # 重放事件数 'tool/call'，按 revision 增量
-│   │   └── cache.js          # 进程内 memo + $DSH_HOME/token-atlas/toolcalls.json
-│   ├── shared/
-│   │   └── format.js         # 千分位 / 1.2M 万 / 亿 / 时长，纯函数，host+client 共用
-│   └── client/
-│       ├── entry.js          # 注册三个槽位 + locale
-│       ├── dialog.js         # 属性弹窗（表格、占比条、骨架屏）
-│       ├── badge.js          # 行尾角标
-│       └── styles.js         # 注入 <style>（主题 token，前缀 .tka-）
-├── scripts/build.mjs         # esbuild → dist/client.js（同 dsh-ascii-ocean）
-├── dist/client.js            # 构建产物（提交进仓库，安装无需构建）
-├── locale/{en,zh,...}.json   # meta.title / meta.description / meta.detail
+├── client.js                 # 浏览器半边（无构建：loader 直接加载）
+├── src/host/
+│   ├── aggregate.js          # 纯函数：快照 + 计数 → 工作区账本
+│   ├── report.js             # 读工作区/会话/投影，组装报告
+│   ├── route.js              # 同源 JSON 路由 + 资源处理器
+│   └── toolcalls.js          # 重放事件数 'tool/call'，按 revision 增量
+├── test/                     # node:test：聚合/计数/路由/客户端注册
+├── locale/{en,zh}.json       # meta.title / meta.description / meta.detail
 ├── docs/{DETAIL.md,RESEARCH.md,PLAN.md,preview.svg}
 └── icon.svg
 ```
@@ -104,8 +112,8 @@ Host 与 Client 各自独立打包：`index.js` 直接是 ESM，Node 直接跑�
   "pending": false,          // true = 工具调用次数还在后台统计，客户端稍后重试
   "main": {
     "sessions": 3, "turns": 41, "steps": 312, "toolCalls": 455,
-    "tokens": { "uncachedInput": 1200000, "output": 300000,
-                "cacheRead": 22000000, "cacheWrite": 0, "total": 23500000 },
+    "tokens": { "uncachedInputTokens": 1200000, "outputTokens": 300000,
+                "cacheReadTokens": 22000000, "cacheWriteTokens": 0, "totalTokens": 23500000 },
     "cacheHitRate": 0.947,   // cacheRead / (uncachedInput + cacheRead + cacheWrite)
     "llmMs": 3600000, "toolMs": 2400000,
     "avgTokensPerSession": 7833333, "avgTokensPerTurn": 573170, "avgTokensPerStep": 75320,
@@ -117,7 +125,7 @@ Host 与 Client 各自独立打包：`index.js` 直接是 ESM，Node 直接跑�
     { "sessionId": "...", "title": "qBittorrent 崩溃排查与修复",
       "isSubagent": false, "parentSessionId": null,
       "turns": 13, "steps": 99, "toolCalls": 130,
-      "tokens": { "...": 0, "total": 13162149 },
+      "tokens": { "...": 0, "totalTokens": 13162149 },
       "share": 0.62,          // 占本工作区 tokens.total 的比例
       "updatedAt": 1796053015528, "running": false }
   ],
@@ -174,7 +182,7 @@ Host 与 Client 各自独立打包：`index.js` 直接是 ESM，Node 直接跑�
 
 - 槽位：`sidebar.session.row.trailing`，非交互 `span`，`font-variant-numeric: tabular-nums`。
 - 数据：`useSessions(s => s.projectionsBySession[sessionId]?.values.tokenUsage)`，
-  取 `{ totals, last }` 的 `totals` 四桶求和；**不发任何 Host 请求**。
+  扁平四桶直接求和；**不发任何 Host 请求**。
 - 显示 `1.2M`；`title` 提示精确值「输入 / 输出 / 缓存读 / 缓存写」。
 - 该槽位在悬停时会被宿主隐藏，属预期行为，不额外做交互。
 - 阈值：小于 1000 不显示，避免空白会话堆噪音。

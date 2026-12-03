@@ -1,23 +1,48 @@
 # dsh-token-atlas
 
 DeepSeek Harness (DSH) 插件：给侧边栏里的**工作区（项目）**做一份完整的 Token 账本。
-在工作区行上右键 →「Token 统计…」，像 Windows 右键文件夹 →「属性」一样看整个项目。
+在工作区行上右键 →「Token 统计…」，像 Windows 右键文件夹 →「属性」一样看整个项目，
+而且只统计这个工作区，不混入其它项目的对话。
 
-> 状态：实现中。README 会随功能落地同步更新。
-
-## 看什么
+## 你会看到
 
 - 会话数、轮次、步数、工具调用次数
 - 累计 Token 与四桶拆分（未命中输入 / 输出 / 缓存读 / 缓存写）、缓存命中率
 - 平均每对话 / 每轮 / 每步 Token
 - 模型耗时、工具耗时
-- 仅限当前工作区的对话 Token 排行
-- 子代理会话单独一类
+- 仅限当前工作区的对话 Token 排行（可按 Token / 步数 / 工具调用排序）
+- 子代理会话单独一类，同时计入合计
 
-另外每个对话行尾有累计 Token 角标。
+另外每个对话行尾有累计 Token 角标（小于 1000 不显示）。
+
+## 安装
+
+```sh
+dsh plugin --profile web add link:/path/to/dsh-token-atlas
+```
+
+或在 **插件 → 添加插件** 里选这个目录。首次安装后重启一次 DSH 让 Host 模块加载，
+再刷新页面即可看到侧边栏入口。
+
+## 数据来源
+
+工作区归属来自 workspace registry；Token 与步数来自 `tokenUsage`、`sessionStats`
+会话投影（已挂载会话读实时值，冷会话读持久化投影缓存）；工具调用次数由
+`sessionPersistence` 读取已提交的 `tool/call` 事件统计。插件不写会话数据、
+不读消息正文、不发起任何网络请求。
 
 ## 文档
 
-- [调研：现有项目与 DSH 内部能力](docs/RESEARCH.md)
-- [方案：架构、数据契约、界面与实现步骤](docs/PLAN.md)
-- [插件详情](docs/DETAIL.md)
+- [插件详情](docs/DETAIL.md)：指标口径、限制、配置项
+- [方案](docs/PLAN.md)：架构、数据契约、实现步骤
+- [调研](docs/RESEARCH.md)：现有 DSH Token 插件对比与本插件定位
+- [English README](README.md)
+
+## 开发
+
+```sh
+npm test        # node:test：聚合、日志计数、路由、客户端注册
+npm run check   # 两半的语法检查
+```
+
+浏览器半边就是 `client.js`，由 Client module loader 直接加载，没有构建步骤。

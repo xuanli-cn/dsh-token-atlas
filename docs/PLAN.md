@@ -14,9 +14,13 @@
 3. 工具调用计数改为经 `sessionPersistence` 读事件（不自己解 zstd），
    对会话格式版本更稳；持久缓存落在 `$DSH_HOME/token-atlas/toolcalls.json`。
 
-已验证：31 个 `node:test` 用例通过；Host 路由在本机真实 profile 上返回
-200，并用真实投影缓存离线核对出 20.6M tokens / 213 步 / 268 次调用 / 99.3% 命中。
-未验证：浏览器内的最终视觉（需要刷新页面），以及重启后新模组的实际响应。
+已验证：32 个 `node:test` 用例通过；Host 路由在本机真实 profile 上返回 200；
+客户端 bundle 已确认被组合进 `__DSH_BOOT__` 并由 `/plugins/??…` 正常下发。
+另外用一份隔离的 `DSH_HOME` 副本启动了一个临时实例（另一个端口，不动正在用的数据），
+在真实会话日志上跑出 29.2M tokens / 248 步 / 307 次工具调用 / 99.4% 缓存命中，
+并验证了 404 / includeArchived / 405 / 跨站 403 与 `toolcalls.json` 落盘。
+未验证：用户浏览器里的最终视觉——正在运行的实例仍是安装时的旧 Host 模块，
+需要重启 `dsh web` 并刷新页面。
 
 ## 0. 命名
 

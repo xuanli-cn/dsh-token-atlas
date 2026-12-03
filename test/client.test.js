@@ -139,7 +139,7 @@ test('the row badge hides tiny totals and shows compact ones', () => {
   const render = totals => badge({
     sessionId: 's1',
     t,
-    useSessions: selector => selector({ projectionsBySession: { s1: { values: { tokenUsage: { totals } } } } }),
+    useSessions: selector => selector({ projectionsBySession: { s1: { values: { tokenUsage: totals } } } }),
   })
 
   assert.equal(render({ uncachedInputTokens: 900, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }), null)

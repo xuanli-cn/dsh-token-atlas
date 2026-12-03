@@ -582,8 +582,9 @@ window.__ModuleLoader__.load({
      * Uses the session list's summary projection, so it costs no Host request.
      */
     function SessionTokenBadge({ sessionId, useSessions, t }) {
-      const totals = useSessions(state => state.projectionsBySession?.[sessionId]?.values?.tokenUsage?.totals)
-      const total = sumBuckets(totals)
+      // The summary projection carries the flat four-bucket wire value.
+      const usage = useSessions(state => state.projectionsBySession?.[sessionId]?.values?.tokenUsage)
+      const total = sumBuckets(usage)
       if (total < 1000) return null
       const label = fill(t('badge.title'), { total: exact(total) })
       return h('span', { className: 'tka-badge', title: label, 'aria-label': label }, compact(total))

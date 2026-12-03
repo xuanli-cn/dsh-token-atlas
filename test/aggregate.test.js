@@ -48,6 +48,11 @@ test('buildRow marks a session active only when it carries usage', () => {
   assert.equal(used.share, undefined)
 })
 
+test('buildRow accepts the flat wire shape emitted for tokenUsage', () => {
+  const row = buildRow({ sessionId: 's', usage: { uncachedInputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4 } })
+  assert.equal(row.tokens.totalTokens, 10)
+})
+
 test('a tool-call-only session still counts as active', () => {
   const row = buildRow({ sessionId: 's', toolCalls: 1 })
   assert.equal(row.active, true)

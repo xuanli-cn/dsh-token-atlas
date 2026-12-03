@@ -76,7 +76,9 @@ export function normalizeStats(stats) {
  * @returns {object} a normalized row; `active` is false when the Session has no usage at all.
  */
 export function buildRow(input) {
-  const tokens = normalizeTokens(input.usage?.totals)
+  // `tokenUsage` is exposed two ways: the stored state carries `{ totals, last }`
+  // while the client-visible wire value is the flat four-bucket object.
+  const tokens = normalizeTokens(input.usage?.totals ?? input.usage)
   const stats = normalizeStats(input.stats)
   const toolCalls = input.toolCalls === null || input.toolCalls === undefined ? null : COUNT(input.toolCalls)
   const active = tokens.totalTokens > 0 || stats.steps > 0 || (toolCalls ?? 0) > 0

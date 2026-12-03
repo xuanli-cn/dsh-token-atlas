@@ -14,14 +14,15 @@
   ],
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js",
+    "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
-    "client.js",
+    "dist/client.js",
     "src",
+    "scripts/build.mjs",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -30,8 +31,11 @@
     "README.zh.md"
   ],
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "pretest": "npm run build",
     "test": "node --test",
-    "check": "node --check index.js && node --check client.js"
+    "check": "node --check index.js && node --check dist/client.js"
   },
   "dsh": {
     "bundle": {
@@ -45,5 +49,8 @@
         "@deepseek-ai/dsh-client-ui-layout"
       ]
     }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

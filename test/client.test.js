@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
-
-const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
+import { createClientPlugin } from '../src/client/plugin.js'
+import { createDialogSurface } from '../src/client/dialog.js'
+import { createSessionTokenBadge } from '../src/client/badge.js'
+import { createDialogStore } from '../src/client/store.js'
+import { compact, duration, exact, fill, percent, sumBuckets } from '../src/client/format.js'
 
 /** A React stub: enough for registration and for calling pure components. */
 const React = {
@@ -17,33 +18,14 @@ const React = {
   useSyncExternalStore() { return { open: false, workspaceId: null, title: '' } },
 }
 
-/** Load the browser artifact in a sandbox and return the captured factory. */
-function loadClient({ expose = false } = {}) {
-  let captured = null
-  const styles = []
-  const sandbox = {
-    window: { __ModuleLoader__: { load(definition) { captured = definition } } },
-    document: {
-      activeElement: null,
-      createElement() {
-        return { attributes: {}, textContent: '', setAttribute(name, value) { this.attributes[name] = value }, remove() {} }
-      },
-      head: { appendChild(node) { styles.push(node) } },
-    },
-    console,
-    setTimeout,
-    clearTimeout,
-    setInterval,
-    clearInterval,
-    navigator: {},
-  }
-  sandbox.globalThis = sandbox
-  const code = expose
-    ? source.replace('return { inject:', 'globalThis.__tkaTest = { ReportBody, ConversationRow }; return { inject:')
-    : source
-  vm.runInNewContext(code, sandbox, { filename: 'client.js' })
-  assert.ok(captured !== null, 'client registers its factory with the module loader')
-  return { definition: captured, styles, sandbox }
+/** Styles appended by the plugin's style effect, plus the document it needs. */
+const styleSink = []
+globalThis.document = {
+  activeElement: null,
+  createElement() {
+    return { attributes: {}, textContent: '', setAttribute(name, value) { this.attributes[name] = value }, remove() {} }
+  },
+  head: { appendChild(node) { styleSink.push(node) } },
 }
 
 /** A client context double recording every registration. */
@@ -89,13 +71,24 @@ function makeContext() {
   return { ctx, locales, menus, slots, effects }
 }
 
-test('client registers the three surfaces and both dictionaries', async () => {
-  const { definition } = loadClient()
-  assert.equal(definition.id, 'dsh-token-atlas')
-  const plugin = definition.factory(name => {
-    assert.equal(name, 'react')
-    return React
-  })
+test('display formatting covers compact, exact, percent, duration and placeholders', () => {
+  assert.equal(compact(940), '940')
+  assert.equal(compact(5000), '5K')
+  assert.equal(compact(1_234_567), '1.23M')
+  assert.equal(compact(1_200_000_000), '1.2B')
+  assert.equal(compact(0), '0')
+  assert.equal(exact(1234567), '1,234,567')
+  assert.equal(percent(0.9943), '99.4%')
+  assert.equal(percent(null), '—')
+  assert.equal(duration(45_000), '45s')
+  assert.equal(duration(1_800_000), '30m')
+  assert.equal(duration(6_000_000), '1h 40m')
+  assert.equal(fill('{a} and {b}', { a: 1, b: 'x' }), '1 and x')
+  assert.equal(sumBuckets({ uncachedInputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4 }), 10)
+})
+
+test('client registers the three surfaces and both dictionaries', () => {
+  const plugin = createClientPlugin(React)
   assert.deepEqual([...plugin.inject], ['slots', 'contextMenus', 'locale'])
 
   const { ctx, locales, menus, slots } = makeContext()
@@ -118,27 +111,24 @@ test('client registers the three surfaces and both dictionaries', async () => {
   assert.equal(menus[0].order, 250)
 })
 
-test('the workspace menu action opens the dialog store', () => {
-  const { definition } = loadClient()
-  const plugin = definition.factory(() => React)
+test('the workspace menu action opens the injected dialog store', () => {
+  const store = createDialogStore()
+  const plugin = createClientPlugin(React, { store })
   const { ctx, menus } = makeContext()
   plugin.apply(ctx)
-  const actions = menus[0].resolve({ workspaceId: 'ws-1', displayTitle: 'My project' })
-  assert.equal(actions.length, 1)
-  assert.equal(actions[0].label, 'Token stats…')
-  assert.equal(actions[0].icon.key, 'token-atlas')
-  assert.equal(typeof actions[0].run, 'function')
-  assert.doesNotThrow(() => actions[0].run())
+  const [action] = menus[0].resolve({ workspaceId: 'ws-1', displayTitle: 'My project' })
+  assert.equal(action.label, 'Token stats…')
+  assert.equal(action.icon.key, 'token-atlas')
+  assert.equal(store.get().open, false)
+  action.run()
+  assert.deepEqual({ ...store.get() }, { open: true, workspaceId: 'ws-1', title: 'My project' })
+  store.close()
+  assert.equal(store.get().open, false)
 })
 
 test('the row badge hides tiny totals and shows compact ones', () => {
-  const { definition } = loadClient()
-  const plugin = definition.factory(() => React)
-  const { ctx, slots } = makeContext()
-  plugin.apply(ctx)
-  const badge = slots.find(entry => entry.options.name === 'sidebar.session.row.trailing').component
+  const badge = createSessionTokenBadge(React.createElement)
   const t = key => key
-
   const render = totals => badge({
     sessionId: 's1',
     t,
@@ -154,20 +144,15 @@ test('the row badge hides tiny totals and shows compact ones', () => {
 })
 
 test('the badge tolerates a session without projections', () => {
-  const { definition } = loadClient()
-  const plugin = definition.factory(() => React)
-  const { ctx, slots } = makeContext()
-  plugin.apply(ctx)
-  const badge = slots.find(entry => entry.options.name === 'sidebar.session.row.trailing').component
+  const badge = createSessionTokenBadge(React.createElement)
   assert.equal(badge({ sessionId: 'ghost', t: key => key, useSessions: selector => selector({}) }), null)
 })
 
 test('the style sheet is injected and removed by its effect', () => {
-  const { definition, styles } = loadClient()
-  const plugin = definition.factory(() => React)
-  const { ctx } = makeContext()
-  // Capture the disposer returned by the style effect.
+  const before = styleSink.length
+  const plugin = createClientPlugin(React)
   let dispose = null
+  const { ctx } = makeContext()
   const originalEffect = ctx.effect
   ctx.effect = (install, label) => {
     const result = originalEffect(install, label)
@@ -175,25 +160,15 @@ test('the style sheet is injected and removed by its effect', () => {
     return result
   }
   plugin.apply(ctx)
-  assert.equal(styles.length, 1)
-  assert.equal(styles[0].attributes['data-token-atlas'], '')
-  assert.ok(styles[0].textContent.includes('.tka-panel'))
+  assert.equal(styleSink.length, before + 1)
+  const style = styleSink[styleSink.length - 1]
+  assert.equal(style.attributes['data-token-atlas'], '')
+  assert.ok(style.textContent.includes('.tka-panel'))
   assert.equal(typeof dispose, 'function')
 })
 
-
 test('the dialog body renders a workspace report without crashing', () => {
-  const { definition, sandbox } = loadClient({ expose: true })
-  const plugin = definition.factory(() => React)
-  const { ctx } = makeContext()
-  plugin.apply(ctx)
-  assert.ok(sandbox.__tkaTest !== undefined, 'test hook exposed the body component')
-
-  const usage = (input, output, read) => ({
-    totals: {
-      uncachedInputTokens: input, outputTokens: output, cacheReadTokens: read, cacheWriteTokens: 0,
-    },
-  })
+  const { ReportBody } = createDialogSurface(React, createDialogStore())
   const report = {
     workspace: { id: 'w', title: 'ws', path: '/tmp/ws' },
     generatedAt: 1,
@@ -228,7 +203,7 @@ test('the dialog body renders a workspace report without crashing', () => {
     warnings: ['projection missing for session x'],
   }
 
-  const tree = sandbox.__tkaTest.ReportBody({ report, sort: 'tokens', setSort() {}, t: key => key })
+  const tree = ReportBody({ report, sort: 'tokens', setSort() {}, t: key => key })
   const walk = (node, found = []) => {
     if (Array.isArray(node)) {
       for (const child of node) walk(child, found)
@@ -245,7 +220,7 @@ test('the dialog body renders a workspace report without crashing', () => {
   assert.ok(elements.some(element => element.props?.className === 'tka-warnings'))
   assert.ok(elements.some(element => element.props?.className === 'tka-subagent'))
 
-  const bySteps = sandbox.__tkaTest.ReportBody({ report, sort: 'steps', setSort() {}, t: key => key })
+  const bySteps = ReportBody({ report, sort: 'steps', setSort() {}, t: key => key })
   const stepRows = walk(bySteps).filter(element => element.type?.name === 'ConversationRow')
   assert.equal(stepRows[0].props.row.sessionId, 'a')
 })

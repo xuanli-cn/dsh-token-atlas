@@ -108,7 +108,9 @@ export class ToolCallIndex {
       if (sessions !== null && typeof sessions === 'object') {
         for (const [id, record] of Object.entries(sessions)) {
           if (record !== null && typeof record === 'object' && Number.isFinite(record.toolCalls)) {
-            this.persisted.set(id, record)
+            // A scan that finished while the file was loading is newer than the
+            // record on disk; keep it instead of resurrecting stale counts.
+            if (!this.persisted.has(id)) this.persisted.set(id, record)
           }
         }
       }

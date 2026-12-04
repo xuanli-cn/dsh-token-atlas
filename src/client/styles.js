@@ -63,18 +63,28 @@ export const STYLE = `
 }
 .tka-copy {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 2px 6px;
   border: 1px solid var(--dsw-alias-border-l2, #3b3b42);
   border-radius: 6px;
   background: transparent;
   color: var(--dsw-alias-label-secondary, #c4c4cb);
   font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
   cursor: pointer;
 }
 .tka-copy:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,0.06)); }
+.tka-copy:disabled { opacity: 0.45; cursor: default; }
+.tka-copy:disabled:hover { background: transparent; }
+.tka-copy-summary { padding: 3px 8px; }
 .tka-tools {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
   flex: none;
 }

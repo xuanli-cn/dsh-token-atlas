@@ -79,6 +79,21 @@ export function duration(ms) {
 }
 
 /**
+ * Full local timestamp for copied text: `2026-12-04 23:39`.
+ *
+ * Unlike {@link when}, this keeps the year and avoids locale-dependent
+ * separators, so a pasted summary still reads unambiguously months later.
+ * @param {number} ts - epoch milliseconds.
+ * @returns {string} the `YYYY-MM-DD HH:mm` form.
+ */
+export function stamp(ts) {
+  if (!Number.isFinite(ts)) return '—'
+  const date = new Date(ts)
+  const pad = value => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+/**
  * Short local timestamp for the header and row meta.
  * @param {number} ts - epoch milliseconds.
  * @returns {string} a `MM-DD HH:mm` form in the browser locale.

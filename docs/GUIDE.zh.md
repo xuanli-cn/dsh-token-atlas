@@ -15,6 +15,7 @@
 - [它解决什么问题](#它解决什么问题)
 - [安装](#安装)
 - [入口与界面](#入口与界面)
+- [复制摘要](#复制摘要)
 - [每个数字怎么读](#每个数字怎么读)
 - [数据从哪来、多久更新](#数据从哪来多久更新)
 - [配置](#配置)
@@ -40,19 +41,13 @@ DSH 自带的 Token 读数只在**当前对话**的输入框下方，回答的�
 
 ## 安装
 
-### 方式一：npm（发布后）
-
-```sh
-dsh plugin --profile web add dsh-token-atlas
-```
-
-### 方式二：GitHub
+### 方式一：GitHub
 
 ```sh
 dsh plugin --profile web add github:xuanli-cn/dsh-token-atlas
 ```
 
-### 方式三：本地目录
+### 方式二：本地目录
 
 ```sh
 dsh plugin --profile web add link:/path/to/dsh-token-atlas
@@ -63,7 +58,7 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 **安装后重启一次 `dsh web`，再刷新页面。** Host 半边在进程启动时加载；
 之后右键工作区就会看到「Token 统计…」，会话行尾会出现累计 Token 角标。
 
-> 只改客户端代码时不需要重启，`npm run build` 后刷新页面即可；改 Host 代码需要重启。
+> 只改客户端代码时不需要重启，`node scripts/build.mjs` 后刷新页面即可；改 Host 代码需要重启。
 
 ## 入口与界面
 
@@ -72,7 +67,7 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 在左侧边栏的工作区标题上右键（或点行尾的「…」菜单），选「Token 统计…」。
 弹窗里从上到下是：
 
-1. **标题与路径**：工作区名、完整目录、复制路径按钮、刷新、含已归档开关。
+1. **标题与路径**：工作区名、完整目录、复制路径按钮，右上角还有「复制摘要」、含已归档开关、刷新和关闭。
 2. **关键数字**：会话、轮次、步数、工具调用、模型耗时、工具耗时。
 3. **累计 Token**：大号总量 + 四桶构成条 + 缓存命中率 + 平均值。
 4. **对话排行**：本工作区每个对话的 Token、占比条、轮/步/调用、最后活动时间，
@@ -86,6 +81,18 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 每个对话行尾显示该对话的累计 Token（如 `12.3K`、`4.6M`）。
 小于 1000 Token 的对话不显示，避免空白会话刷出一排 `0`。
 鼠标悬停可看精确值。角标是非交互的，鼠标悬停到行上时会被宿主暂时隐藏，属正常行为。
+
+## 复制摘要
+
+点弹窗右上角的「复制摘要」，会把**当前整份报告**复制成一段 Markdown 文本，包括：
+工作区名与路径、数据时间、关键数字、四桶 Token 与各自占比、平均值、主对话/子代理小计、
+对话排行、子代理列表，以及底部的说明。排行顺序跟随你当前选的排序（Token / 步数 / 调用）。
+
+- 复制成功时按钮会短暂显示「已复制摘要」，直接粘贴到笔记、Issue、聊天框即可。
+  多数编辑器会渲染出标题和表格；纯文本查看时也仍然对齐可读。
+- 数字用带千分位的**精确值**（如 `20,271,616`），不用界面上的 `20.3M` 简写。
+- 如果工具调用还在「统计中…」，摘要里会带 `+` 并在末尾注明；等几秒刷新后再复制即可。
+- 浏览器不给剪贴板权限时，会自动退回隐藏文本框选中复制；仍然失败则按钮显示「复制失败」。
 
 ## 每个数字怎么读
 
@@ -183,16 +190,17 @@ dsh plugin --profile web remove dsh-token-atlas
 - 冷会话的投影可能落后一个持久化检查点；弹窗底部会显示「数据截至 …」。
 - 正在运行的会话，最后一个未闭合的 step 不计入「步数」（只统计闭合的 `step/end`）。
 - 工具调用统计依赖 `tool/call` 事件名；DSH 若改事件词汇，需要跟着更新。
-- 不做费用估算（需要维护模型单价表，容易过期），不做 CSV 导出。
+- 不做费用估算（需要维护模型单价表，容易过期），不做 CSV 导出；要一份给人看的快照，用弹窗里的「复制摘要」。
 - 不做跨工作区总览、账号余额——这些已有其他插件覆盖。
 
 ## 开发
 
+构建客户端需要 esbuild（见 `devDependencies`），准备好依赖后：
+
 ```sh
-npm install       # 只为 esbuild（构建客户端用）
-npm run build     # src/client/ → dist/client.js（唯一浏览器产物）
-npm test          # 先打包，再跑 node:test
-npm run check     # 两个半边的语法检查
+node scripts/build.mjs                                # src/client/ → dist/client.js（唯一浏览器产物）
+node --test                                           # 先打包，再跑 node:test
+node --check index.js && node --check dist/client.js  # 两个半边的语法检查
 ```
 
 目录：
@@ -200,13 +208,13 @@ npm run check     # 两个半边的语法检查
 ```
 index.js                  Host 入口：注册 /token-atlas/api/workspace
 src/host/                 Host：聚合、报告、路由、工具调用计数
-src/client/               浏览器：entry/plugin/dialog/badge/icons/format/locale/store/styles
+src/client/               浏览器：entry/plugin/dialog/badge/icons/format/locale/store/styles/summary/clipboard
 dist/client.js            客户端产物（入库，安装不需要构建）
 docs/                     文档与预览图
 locale/                   插件管理器的标题/描述（en、zh）
 ```
 
-改客户端后 `npm run build` + 刷新页面；改 Host 后重启 `dsh web`。
+改客户端后 `node scripts/build.mjs` + 刷新页面；改 Host 后重启 `dsh web`。
 
 ## 许可
 

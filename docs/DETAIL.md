@@ -11,6 +11,14 @@ mixed in.
   dialog. The same action is reachable from the row's `…` menu.
 - **Sidebar conversation rows** carry a compact cumulative token badge
   (`12.3K`, `4.6M`). The badge hides itself below 1,000 tokens.
+- **Copy summary** in the dialog header copies the whole report to the
+  clipboard as Markdown: workspace and path, report time, the summary grid,
+  bucket composition with shares, averages, main/subagent subtotals, the
+  conversation ranking (in the order currently displayed), the subagent list
+  and any notes. Figures are exact and grouped, not compact, so the pasted
+  text can be compared and archived. If the async Clipboard API is
+  unavailable the button falls back to a selection copy and reports failure
+  when both routes are denied.
 
 The dialog is a properties sheet, not a dashboard: a fixed header with the
 workspace title and path, a summary grid, the token composition, averages, and
@@ -59,7 +67,8 @@ reads no message content.
   the dialog keeps polling.
 - A session whose projection is unavailable is skipped and listed under
   **Notes**; one broken session never fails the whole report.
-- Cost estimation and CSV export are out of scope.
+- Cost estimation and CSV export are out of scope. A human-readable Markdown
+  snapshot is available through **Copy summary**.
 
 ## Configuration
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-token-atlas",
   "version": "0.1.0",
-  "description": "DeepSeek Harness plugin: whole-workspace token usage as a right-click Properties dialog, with steps, tool calls and per-conversation rankings.",
+  "description": "DeepSeek Harness plugin: whole-workspace token usage as a right-click Properties dialog, with steps, tool calls, per-conversation rankings and a copyable Markdown summary.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -32,10 +32,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
-    "pretest": "npm run build",
+    "pretest": "node scripts/build.mjs",
     "test": "node --test",
-    "check": "node --check index.js && node --check dist/client.js",
-    "prepublishOnly": "npm test"
+    "check": "node --check index.js && node --check dist/client.js"
   },
   "dsh": {
     "bundle": {

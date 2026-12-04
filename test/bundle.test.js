@@ -43,6 +43,8 @@ test('the built artifact registers the plugin and its inject list', async () => 
 test('the artifact carries the stylesheet and the report route', async () => {
   const source = await readFile(new URL('../dist/client.js', import.meta.url), 'utf8')
   assert.ok(source.includes('.tka-panel'), 'stylesheet is bundled')
+  assert.ok(source.includes('.tka-copy-summary'), 'copy summary control is bundled')
+  assert.ok(source.includes('writeText'), 'clipboard access is bundled')
   assert.ok(source.includes('/token-atlas/api/workspace'), 'report route is bundled')
   assert.ok(!source.includes('__tkaTest'), 'no test hooks in the artifact')
 })

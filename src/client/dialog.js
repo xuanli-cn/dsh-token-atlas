@@ -7,8 +7,10 @@
  * is open and the page is visible.
  */
 
+import { copyText } from './clipboard.js'
 import { compact, duration, exact, fill, percent, when } from './format.js'
 import { createIcons } from './icons.js'
+import { buildSummary } from './summary.js'
 
 /** Host route serving one workspace's report. */
 const ROUTE = '/token-atlas/api/workspace'
@@ -33,7 +35,7 @@ const BUCKETS = [
 export function createDialogSurface(React, store) {
   const h = React.createElement
   const { useEffect, useRef, useState, useSyncExternalStore } = React
-  const { AtlasMark, RefreshGlyph, CloseGlyph } = createIcons(h)
+  const { AtlasMark, CopyGlyph, RefreshGlyph, CloseGlyph } = createIcons(h)
 
   /** One tabular cell. */
   function Cell({ value, label, title }) {
@@ -186,7 +188,7 @@ export function createDialogSurface(React, store) {
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
     const [nonce, setNonce] = useState(0)
-    const [copied, setCopied] = useState(false)
+    const [notice, setNotice] = useState(null)
     const panelRef = useRef(null)
     const copyTimer = useRef(null)
 
@@ -270,15 +272,22 @@ export function createDialogSurface(React, store) {
         first.focus()
       }
     }
+    const announce = (target, ok) => {
+      setNotice({ target, ok })
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+      copyTimer.current = setTimeout(() => setNotice(null), 1800)
+    }
     const copyPath = () => {
       const path = report?.workspace?.path
       if (typeof path !== 'string' || path === '') return
-      navigator.clipboard?.writeText(path)?.then(() => {
-        setCopied(true)
-        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
-        copyTimer.current = setTimeout(() => setCopied(false), 1500)
-      }).catch(() => {})
+      void copyText(path).then(ok => announce('path', ok))
     }
+    const copySummary = () => {
+      if (report === null) return
+      void copyText(buildSummary(report, t, { sort })).then(ok => announce('summary', ok))
+    }
+    const pathNotice = notice?.target === 'path' ? notice : null
+    const summaryNotice = notice?.target === 'summary' ? notice : null
 
     const workspace = report?.workspace
     const title = state.title || workspace?.title || t('dialog.title')
@@ -300,8 +309,16 @@ export function createDialogSurface(React, store) {
           h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, workspace?.path ?? ''),
           h('button', {
             type: 'button', className: 'tka-copy', onClick: copyPath, disabled: workspace === undefined,
-          }, copied ? t('dialog.copied') : t('dialog.copyPath')))),
+          }, pathNotice === null
+            ? t('dialog.copyPath')
+            : pathNotice.ok ? t('dialog.copied') : t('dialog.copyFailed')))),
       h('div', { className: 'tka-tools' },
+        h('button', {
+          type: 'button', className: 'tka-copy tka-copy-summary', onClick: copySummary,
+          disabled: report === null, title: t('dialog.copySummaryHint'),
+        }, h(CopyGlyph, { size: 13 }), summaryNotice === null
+          ? t('dialog.copySummary')
+          : summaryNotice.ok ? t('dialog.summaryCopied') : t('dialog.copyFailed')),
         h('label', { className: 'tka-switch' },
           h('input', {
             type: 'checkbox', checked: includeArchived,

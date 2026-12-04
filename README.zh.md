@@ -12,6 +12,7 @@ DeepSeek Harness (DSH) 插件：给侧边栏里的**工作区（项目）**做�
 - 累计 Token 与四桶拆分（未命中输入 / 输出 / 缓存读 / 缓存写）、缓存命中率
 - 平均每对话 / 每轮 / 每步 Token
 - 模型耗时、工具耗时
+- 一键「复制摘要」：把整份报告变成排版好的 Markdown（标题、表格、精确数字），方便贴进笔记、Issue 或聊天
 - 仅限当前工作区的对话 Token 排行（可按 Token / 步数 / 工具调用排序）
 - 子代理会话单独一类，同时计入合计
 
@@ -44,9 +45,9 @@ dsh plugin --profile web add link:/path/to/dsh-token-atlas
 ## 开发
 
 ```sh
-npm test        # 先打包客户端，再跑 node:test
-npm run check   # 两半的语法检查
-npm run build   # 改完 src/client/ 后重新生成 dist/client.js
+node scripts/build.mjs                                # 改完 src/client/ 后重新生成 dist/client.js
+node --test                                           # 先打包，再跑 node:test
+node --check index.js && node --check dist/client.js  # 两半的语法检查
 ```
 
 浏览器半边按职责拆在 `src/client/` 下，打包成唯一的 `dist/client.js`；

@@ -8,7 +8,7 @@
 /**
  * Build the plugin's glyph components.
  * @param {Function} h - `React.createElement`.
- * @returns {{AtlasMark:Function, RefreshGlyph:Function, CloseGlyph:Function}} the glyphs.
+ * @returns {{AtlasMark:Function, RefreshGlyph:Function, CloseGlyph:Function, CopyGlyph:Function}} the glyphs.
  */
 export function createIcons(h) {
   /**
@@ -44,5 +44,15 @@ export function createIcons(h) {
     }, h('path', { d: 'M6 6l12 12' }), h('path', { d: 'M18 6L6 18' }))
   }
 
-  return { AtlasMark, RefreshGlyph, CloseGlyph }
+  /** Two overlapping sheets; marks the copy actions. */
+  function CopyGlyph({ size = 14 }) {
+    return h('svg', {
+      viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
+      strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+    },
+    h('rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }),
+    h('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }))
+  }
+
+  return { AtlasMark, RefreshGlyph, CloseGlyph, CopyGlyph }
 }

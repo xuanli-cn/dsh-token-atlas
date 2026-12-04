@@ -1,7 +1,7 @@
 # 调研：现有项目与 DSH 内部能力
 
 调研对象：安装中的 DSH **0.2.2-rc.5**（`$DSH_INSTALL_DIR/package.json`，profile=web），
-社区插件来自公开的插件索引与 npm 页面（2026-12）。
+社区插件来自公开的插件索引（2026-12）。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 项目 | 统计范围 | 展示位置 | 是否按工作区 | 关键缺口（相对本需求） |
 |---|---|---|---|---|
-| [dsh-workspace-hub](https://socket.dev/npm/package/dsh-workspace-hub) | 全部工作区，含归档/费用/额度 | 侧边栏（**替换** `sidebar.workspaces` 整个浏览区）+ 总览面板 | ✅ 工作区标题下常驻总量、悬停明细卡、逐会话列表、按模型归因 | 它做的是「工作区分组管理 + 花费」；接管整个侧边栏，与 DSH 自带浏览器/其他改侧边栏的插件冲突风险高；没有「步数 / 工具调用次数」这两个指标 |
+| [dsh-workspace-hub](https://github.com/Jadramcool/dsh-workspace-hub) | 全部工作区，含归档/费用/额度 | 侧边栏（**替换** `sidebar.workspaces` 整个浏览区）+ 总览面板 | ✅ 工作区标题下常驻总量、悬停明细卡、逐会话列表、按模型归因 | 它做的是「工作区分组管理 + 花费」；接管整个侧边栏，与 DSH 自带浏览器/其他改侧边栏的插件冲突风险高；没有「步数 / 工具调用次数」这两个指标 |
 | [dsh-token-stats (huantian1223)](https://www.dshplugin.store/plugin/huantian1223/dsh-token-stats) | 全部账号历史 | 独立统计页 `/token-stats` + 会话标题栏角标 + 设置页 | ⚠️ 只有「按工作区」一张汇总排名 | 全局口径，不提供单个工作区的属性视图；自建 `usage.jsonl` 重放日志；无步数/工具调用 |
 | [dsh-token-stats (caiyfa)](https://www.dshplugin.store/plugin/caiyfa/dsh-token-stats) | 全局、按模型/时间/会话 | 设置页仪表盘 | ❌ | 时间序列看板，不是项目账本 |
 | [dsh-token-usage-sidebar](https://dsh.deepseek404.com/detail.php?id=y2zyyr%2Fdsh-token-usage-sidebar) | 全局（今天/昨天/累计） | 侧边栏摘要 + 设置页 | ❌ | 没有工作区维度 |

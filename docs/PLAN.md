@@ -15,7 +15,7 @@
 3. 工具调用计数改为经 `sessionPersistence` 读事件（不自己解 zstd），
    对会话格式版本更稳；持久缓存落在 `$DSH_HOME/token-atlas/toolcalls.json`。
 
-已验证：32 个 `node:test` 用例通过；Host 路由在本机真实 profile 上返回 200；
+已验证：44 个 `node:test` 用例通过；Host 路由在本机真实 profile 上返回 200；
 客户端 bundle 已确认被组合进 `__DSH_BOOT__` 并由 `/plugins/??…` 正常下发。
 另外用一份隔离的 `DSH_HOME` 副本启动了一个临时实例（另一个端口，不动正在用的数据），
 在真实会话日志上跑出 29.2M tokens / 248 步 / 307 次工具调用 / 99.4% 缓存命中，
@@ -25,7 +25,7 @@
 
 ## 0. 命名
 
-- 包名 / 插件 id：`dsh-token-atlas`（npm 上未占用）
+- 包名 / 插件 id：`dsh-token-atlas`
 - 中文标题：**工作区 Token 统计**；英文标题：**Workspace token atlas**
 - 备选：`dsh-token-ledger`（更「账本」）、`dsh-workspace-token-atlas`（更直白）
 - 之所以不叫 `dsh-token-stats`：社区已有同名插件，且我们的口径是「按工作区」，不是「全局」。

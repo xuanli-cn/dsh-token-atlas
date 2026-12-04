@@ -15,6 +15,8 @@ Right-click a workspace row in the sidebar and choose **Token stats…**:
 - cumulative tokens with the four provider buckets and the cache hit rate;
 - average tokens per conversation, per turn and per step;
 - model wall time and tool wall time;
+- one-click **copy summary** that turns the whole report into readable Markdown
+  (headings, tables and exact numbers) for notes, issues or chat;
 - a per-conversation token ranking (sortable by tokens, steps or calls);
 - subagent sessions as a separate category, still included in the total.
 
@@ -48,9 +50,9 @@ writes session data, never reads message content and makes no network requests.
 ## Development
 
 ```sh
-npm test        # builds the client bundle, then runs node:test
-npm run check   # syntax check of both halves
-npm run build   # regenerate dist/client.js after changing src/client/
+node scripts/build.mjs                                # regenerate dist/client.js after changing src/client/
+node --test                                           # run the test suite (build first)
+node --check index.js && node --check dist/client.js  # syntax check of both halves
 ```
 
 The browser half is split by responsibility under `src/client/` and ships as

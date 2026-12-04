@@ -4,7 +4,7 @@ import { createClientPlugin } from '../src/client/plugin.js'
 import { createDialogSurface } from '../src/client/dialog.js'
 import { createSessionTokenBadge } from '../src/client/badge.js'
 import { createDialogStore } from '../src/client/store.js'
-import { compact, duration, exact, fill, percent, sumBuckets } from '../src/client/format.js'
+import { compact, duration, exact, fill, percent, stamp, sumBuckets } from '../src/client/format.js'
 
 /** A React stub: enough for registration and for calling pure components. */
 const React = {
@@ -85,6 +85,8 @@ test('display formatting covers compact, exact, percent, duration and placeholde
   assert.equal(duration(6_000_000), '1h 40m')
   assert.equal(fill('{a} and {b}', { a: 1, b: 'x' }), '1 and x')
   assert.equal(sumBuckets({ uncachedInputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4 }), 10)
+  assert.match(stamp(1_796_053_015_528), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
+  assert.equal(stamp(Number.NaN), '—')
 })
 
 test('client registers the three surfaces and both dictionaries', () => {
